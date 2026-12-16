@@ -2,319 +2,131 @@
 layout: default
 ---
 
-<h1 class="page-title">{{ page.title }}</h1>
+{% assign fc_title = page.title | strip %}
+{% assign fc_parts = fc_title | split: "\" %}
+{% assign fc_name = fc_parts | last %}
+{% assign fc_ns = fc_title | remove: fc_name %}
+{% assign fc_group_title = page.group | capitalize %}
+{% assign fc_subgroup_title = page.subgroup | replace: "_", " " | capitalize %}
 
+<nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{{ site.url }}/">Home</a><span class="crumbs__sep" aria-hidden="true">/</span>
+    <a href="{{ site.url }}/{{ page.group }}.html">{{ fc_group_title }}</a><span class="crumbs__sep" aria-hidden="true">/</span>
+    <span aria-current="page">{{ fc_title }}</span>
+</nav>
 
-<div class="breadcrumbs">
-  <a href="{{ site.url | absolute_url  }}">Home</a> 
-  >> <a href="{{ site.url | absolute_url }}/{{page.group}}.html">{{page.group | capitalize}}</a>
-  >> <a href="{{ site.url | absolute_url }}{{ page.url }}">{{page.title}}</a>
-</div>
-
-
-{%if page.deprecated%}
-    <div class="notice notice--danger">
-        <p>
-            {{ page.title}} has been deprecated. 
-            {%if page.alternative %}
-                <a href="{{ site.url | absolute_url }}/{{ page.alternative }}">Alternative Function</a>
-            {% endif %}
-        </p>
-    </div>
+{% if page.deprecated %}
+<p class="notice">{{ fc_title }} has been deprecated.{% if page.alternative %} <a href="{{ site.url }}/{{ page.alternative }}">Alternative Function</a>{% endif %}</p>
 {% endif %}
 
-{% if page.tags %}
-<div class="fn-chips">
-    {% for slug in page.tags %}
+<header class="fn-head">
+    <h1><span class="fn-head__ns">{{ fc_ns }}</span>{{ fc_name }}</h1>
+    {% if page.tags %}
+    <div class="chips">
+        {% for slug in page.tags %}
         {% assign tag = site.tags | where: "slug", slug | first %}
-        {% if tag %}
-            <a class="fn-chip" href="{{ site.url | absolute_url }}{{ tag.url }}"
-               data-tip-heading="{{ tag.label | capitalize }}"
-               data-tip="{{ tag.description }}">{{ tag.label }}</a>
-        {% endif %}
-    {% endfor %}
-</div>
-{% endif %}
+        {% if tag %}<a class="chip{% if slug == 'throws' %} chip--warn{% endif %}" href="{{ site.url }}{{ tag.url }}" title="{{ tag.description | strip_html | escape }}">{{ tag.label }}</a>{% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</header>
 
 {% if page.typeSignature %}
-<div class="fn-typesig" data-open="false">
-    {% if page.typeSignatureEn %}
-    <button type="button" class="fn-typesig__trigger"
-            aria-expanded="false"
-            aria-controls="fn-typesig-reveal"
-            aria-label="Show plain-English translation"
-            title="Plain-English translation">?</button>
-    {% endif %}
-    <span class="fn-typesig__sig">{{ page.typeSignature }}</span>
-</div>
-{% if page.typeSignatureEn %}
-<div id="fn-typesig-reveal" class="fn-typesig__reveal" aria-hidden="true">
-    {{ page.typeSignatureEn }}
-</div>
-{% endif %}
-{% endif %}
-
-{% if page.atGlance %}
-<div class="fn-glance">
-    <strong>At a glance —</strong> {{ page.atGlance }}
+<div class="typesig">
+    <div class="typesig__sig">{{ page.typeSignature | escape }}</div>
+    {% if page.typeSignatureEn %}<p class="typesig__en">{{ page.typeSignatureEn | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{% endif %}
 </div>
 {% endif %}
 
-<div class="function__subtitle">
-    <p>
-        {% if page.description %}
-            {{ page.description }}
-        {% else %}
-            <span class="notice--danger">This function has no description defined.</span>
-        {% endif %}
-    </p>
-</div>
+<p class="desc">{% if page.description %}{{ page.description | markdownify | remove: '<p>' | remove: '</p>' | strip }}{% else %}<em>This function has no description defined.</em>{% endif %}</p>
+{% if page.atGlance %}<p class="glance"><strong>At a glance</strong> {{ page.atGlance | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{% endif %}
 
-<div class="function__definition">
-        {% if page.definition %}  
+{% if page.definition %}
+<h2>Definition</h2>
 {% highlight php %}
 {{ page.definition }}
 {% endhighlight %}
-        {% endif %}
-</div>
-        
-{% if page.closure %}  
-    <div class="panel">
-        <h3 class="panel__title">Returned Closure</h3>
-        <div class="panel__content">
-            <p class="small-desciption">When <code class="inline">{{ page.title }}</code> is called, it returns the following Closure which can be used like a regular function.</p>
+{% endif %}
+
+{% if page.closure %}
+<h2>Returned Closure</h2>
 {% highlight php %}
 {{ page.closure }}
 {% endhighlight %}
-        </div>
-    </div>
 {% endif %}
 
-<!-- Page Content -->
-<div class="function__content">
-    {{content}}
-</div>
+{{ content }}
 
-<!-- EXAMPLES -->
-<h3 id="examples">Examples</h3>
+<h2>Examples</h2>
 
-<!-- Partial Application -->
-{% if page.examplePartial %} 
-<div class="panel">
-    <h4 class="panel__title">Partial Application</h4>
-    <div class="panel__content">
-        <p>
-            This can be used to create a simple closure which can be used as a regular function.
-        </p>
+{% if page.examplePartial %}
+<section class="example">
+<h3>Partial Application</h3>
 {% highlight php %}
 {{ page.examplePartial }}
 {% endhighlight %}
-    </div>
-</div>
+</section>
 {% endif %}
 
-<!-- Curried -->
-{% if page.exampleCurried %} 
-<div class="panel">
-    <h4 class="panel__title">Curried</h4>
-    <div class="panel__content">
-        <p>
-            This can be called inline using currying.
-        </p>
+{% if page.exampleCurried %}
+<section class="example">
+<h3>Curried</h3>
 {% highlight php %}
 {{ page.exampleCurried }}
 {% endhighlight %}
-    </div>
-</div>
+</section>
 {% endif %}
 
-
-<!-- Inline -->
 {% if page.exampleInline %}
-<div class="panel">
-    <h4 class="panel__title">Inlined with Higher Order Function</h4>
-    <div class="panel__content">
-        <p>
-            If you are not planning on reusing the Closure created, you can just call it inline with a higher order function as its callable.
-        </p>
+<section class="example">
+<h3>Inlined with Higher Order Function</h3>
 {% highlight php %}
 {{ page.exampleInline }}
 {% endhighlight %}
-    </div>
-</div>
+</section>
 {% endif %}
 
-<!-- Iterable / Generator -->
 {% if page.exampleIterable %}
-<div class="panel">
-    <h4 class="panel__title">Works with Iterables &amp; Generators</h4>
-    <div class="panel__content">
-        <p>
-            {% if page.iterable.behaviour == "lazy" %}
-                Feed the resulting Closure a Generator or any <code class="inline">Traversable</code> and it streams lazily — values are produced on demand, so the source is never fully realised in memory.
-            {% elsif page.iterable.behaviour == "short-circuit" %}
-                Accepts a Generator or any <code class="inline">Traversable</code>. Consumes only as much of the source as needed to produce the answer, then stops.
-            {% elsif page.iterable.behaviour == "terminal" %}
-                Accepts a Generator or any <code class="inline">Traversable</code>. The source is materialised to an array first — do not chain this in front of an infinite Generator.
-            {% else %}
-                Accepts a Generator or any <code class="inline">Traversable</code> as input.
-            {% endif %}
-        </p>
+<section class="example">
+<h3>Works with Iterables &amp; Generators</h3>
+<p>
+{% if page.tags contains 'lazy' %}Feed the resulting Closure a Generator or any <code>Traversable</code> and it streams lazily: values are produced on demand, so the source is never fully realised in memory.
+{% elsif page.tags contains 'short-circuit' %}Accepts a Generator or any <code>Traversable</code>. Consumes only as much of the source as needed to produce the answer, then stops.
+{% elsif page.tags contains 'terminal' %}Accepts a Generator or any <code>Traversable</code>. The source is materialised to an array first, so do not chain this in front of an infinite Generator.
+{% else %}Accepts a Generator or any <code>Traversable</code> as input.{% endif %}
+</p>
 {% highlight php %}
 {{ page.exampleIterable }}
 {% endhighlight %}
-    </div>
-</div>
+</section>
 {% endif %}
 
-<hr>
+<h2>Details</h2>
+{% assign fc_src = page.source | split: "/blob/master/" | last %}
+<dl class="details">
+    <dt>Group</dt><dd><a href="{{ site.url }}/{{ page.group }}.html">{{ fc_group_title }}</a></dd>
+    <dt>Subgroup</dt><dd>{{ fc_subgroup_title }}</dd>
+    {% if page.coreFunctions %}<dt>Core Functions</dt><dd>{% for c in page.coreFunctions %}<code>{{ c }}</code>{% unless forloop.last %}, {% endunless %}{% endfor %}</dd>{% endif %}
+    <dt>Since</dt><dd>{{ page.since }}</dd>
+    <dt>Source</dt><dd><a class="gh" href="{{ page.source }}"><img src="{{ site.url }}/img/github-logo.png" alt="">{{ fc_src }}</a></dd>
+    {% if page.alternative %}
+    {% if page.deprecated %}<dt>Deprecated</dt><dd><a href="{{ site.url }}/{{ page.alternative }}">Suggested alternative</a></dd>
+    {% else %}<dt>Alternative</dt><dd><a href="{{ site.url }}/{{ page.alternative }}">Alternative Function</a></dd>{% endif %}
+    {% endif %}
+</dl>
 
-{%if page.deprecated%}
-    <div class="notice notice--danger">
-        <p>
-            {{ page.title}} has been deprecated. 
-            {%if page.alternative %}
-                <a href="{{ site.url | absolute_url }}/{{ page.alternative }}">Alternative Function</a>
-            {% endif %}
-        </p>
-    </div>
+{% assign fc_group_docs = site[page.group] | sort_natural: "title" | where_exp: "d", "d.deprecated != true" %}
+<h2><em>{{ fc_group_title }}</em> Functions</h2>
+<ul class="related">
+    {% for related in fc_group_docs %}<li><a href="{{ site.url }}{{ related.url }}">{{ related.title }}</a></li>
+    {% endfor %}
+</ul>
+
+{% assign fc_related = fc_group_docs | where: "subgroup", page.subgroup | where_exp: "d", "d.url != page.url" %}
+{% if fc_related.size > 0 %}
+<h2>Related <em>{{ fc_subgroup_title }}</em> Functions</h2>
+<ul class="related">
+    {% for related in fc_related %}<li><a href="{{ site.url }}{{ related.url }}">{{ related.title }}</a></li>
+    {% endfor %}
+</ul>
 {% endif %}
-
-<div class="function__details">
-    <h3>Details</h3>
-    <ul>
-        <li><strong>Group:</strong> {{ page.group | capitalize }}</li>
-        <li><strong>Subgroup:</strong> {{ page.subgroup | capitalize | replace: "_", " "  }}</li>
-        {% if page.coreFunctions %}  
-            <li><strong>Core Functions:</strong> {{ page.coreFunctions | join: ", " }}</li>
-        {% endif %}
-        <li><strong>Since:</strong> {{ page.since }}</li>
-        <li><strong>Source:</strong> <a href="{{ page.source }}" target="_blank"><img class="img-logo" src="{{site.url}}/img/github-logo.png" alt="Link to Github"></a></li>
-        {% if page.deprecated %}  
-            {%if page.alternative %}
-                <li><strong>Deprecated: </strong><a href="{{ site.url | absolute_url }}/{{ page.alternative }}">Suggested alternative</a></li>
-            {% endif %}
-        {% else %}
-            {%if page.alternative %}
-                <li><strong><a href="{{ site.url | absolute_url }}/{{ page.alternative }}">Alternative Function</a></strong></li>
-            {% endif %}
-        {% endif %}
-    </ul>
-</div>
-
-<div class="function__releated-group">
-    <h3><em>{{ page.group | capitalize }}</em> Functions</h3>
-    <ul>
-        {% for colff in site.collections %}
-            {% if colff.label == page.group %}
-                {%for related in colff.docs %}
-                    {% if true != related.deprecated %}
-                        <li><a href="{{ site.url | absolute_url }}{{related.url}}">{{ related.title }}</a></li>
-                    {% endif %}
-                {% endfor %}
-            {% endif %}
-        {% endfor %}
-        
-
-    </ul>
-</div>
-
-
-<div class="function__releated-subgroup">
-    <h3>Releated <em>{{ page.subgroup | capitalize | replace: "_", " "  }}</em> Functions</h3>
-    <ul> 
-        {% for colff in site.collections %}
-            {% if colff.label == page.group %}
-                {%for related in colff.docs %}
-                   {% if related.subgroup == page.subgroup and related.title != page.title and true != related.deprecated %}
-                        <li><a href="{{ site.url | absolute_url }}{{related.url}}">{{ related.title }}</a></li>
-                    {% endif %}
-                {% endfor %}
-            {% endif %}
-        {% endfor %}
-    </ul>
-</div>
-
-
-
-
-<div id="fn-tip-popup" class="fn-tip-popup" role="tooltip" aria-hidden="true">
-    <span class="fn-tip-popup__heading"></span>
-    <span class="fn-tip-popup__body"></span>
-</div>
-
-<script>
-(() => {
-    const popup = document.getElementById('fn-tip-popup');
-    if (!popup) return;
-    const headingEl = popup.querySelector('.fn-tip-popup__heading');
-    const bodyEl    = popup.querySelector('.fn-tip-popup__body');
-    const isTouch   = window.matchMedia('(hover: none)').matches;
-    let active = null;
-
-    const show = (chip) => {
-        const body = chip.getAttribute('data-tip') || '';
-        if (!body) return;
-        headingEl.textContent = chip.getAttribute('data-tip-heading') || '';
-        bodyEl.textContent    = body;
-        popup.classList.add('fn-tip-popup--visible');
-        popup.setAttribute('aria-hidden', 'false');
-
-        requestAnimationFrame(() => {
-            const chipRect  = chip.getBoundingClientRect();
-            const popupRect = popup.getBoundingClientRect();
-            const margin = 8;
-            const top = chipRect.top + scrollY - popupRect.height - 10;
-            let left = chipRect.left + scrollX + chipRect.width / 2 - popupRect.width / 2;
-            const min = scrollX + margin;
-            const max = scrollX + document.documentElement.clientWidth - popupRect.width - margin;
-            left = Math.min(Math.max(left, min), max);
-            popup.style.top  = `${top}px`;
-            popup.style.left = `${left}px`;
-            const chipCentre = chipRect.left + scrollX + chipRect.width / 2;
-            popup.style.setProperty('--arrow-left', `${chipCentre - left}px`);
-        });
-
-        active = chip;
-    };
-
-    const hide = () => {
-        popup.classList.remove('fn-tip-popup--visible');
-        popup.setAttribute('aria-hidden', 'true');
-        active = null;
-    };
-
-    document.querySelectorAll('.fn-chip').forEach((chip) => {
-        chip.addEventListener('mouseenter', () => show(chip));
-        chip.addEventListener('mouseleave', hide);
-        chip.addEventListener('focus',      () => show(chip));
-        chip.addEventListener('blur',       hide);
-        chip.addEventListener('click', (e) => {
-            if (isTouch && active !== chip) { e.preventDefault(); show(chip); }
-        });
-    });
-
-    document.addEventListener('click', (e) => {
-        if (active && !e.target.closest('.fn-chip')) hide();
-    });
-    addEventListener('scroll', hide, { passive: true });
-    addEventListener('resize', hide);
-})();
-
-(() => {
-    document.querySelectorAll('.fn-typesig__trigger').forEach((trigger) => {
-        const container = trigger.closest('.fn-typesig');
-        const panelId   = trigger.getAttribute('aria-controls');
-        const panel     = panelId ? document.getElementById(panelId) : null;
-        if (!container || !panel) return;
-
-        trigger.addEventListener('click', () => {
-            const open = container.dataset.open !== 'true';
-            container.dataset.open = open ? 'true' : 'false';
-            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-            panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-            panel.classList.toggle('fn-typesig__reveal--open', open);
-        });
-    });
-})();
-</script>
