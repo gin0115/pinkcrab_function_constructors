@@ -1,37 +1,56 @@
 <!DOCTYPE html>
-<!--
-  Minimal Mistakes Jekyll Theme 4.24.0 by Michael Rose
-  Copyright 2013-2020 Michael Rose - mademistakes.com | @mmistakes
-  Free for personal and commercial use under the MIT license
-  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
--->
-<html lang="{{ site.locale | slice: 0,2 | default: " en " }}" class="no-js">
+<html lang="{{ site.locale | slice: 0,2 | default: 'en' }}">
 
 <head>
-    {% include head.html %} {% include head/custom.html %}
+    <meta charset="utf-8">
+    {% include seo.html %}
+    <link href="{{ site.url }}/feed.xml" type="application/atom+xml" rel="alternate" title="{{ site.title }} Feed">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="{{ site.url }}/assets/css/fc.css">
+    {% include head/custom.html %}
 </head>
 
-<body class="layout--{{ page.layout | default: layout.layout }}{% if page.classes or layout.classes %}{{ page.classes | default: layout.classes | join: ' ' | prepend: ' ' }}{% endif %}">
-    {% include_cached skip-links.html %} {% include_cached masthead.html %}
+<body class="layout--{{ page.layout | default: layout.layout }}">
+    <a class="skip" href="#main">Skip to content</a>
 
-    <div class="initial-content">
-        {{ content }}
+    {% include masthead.html %}
+
+    {% assign fc_groups = "arrays,strings,numbers,general,objects,comparisons" | split: "," %}
+
+    <div class="frame">
+        <nav id="index" class="index" aria-label="All functions">
+            {% for g in fc_groups %}
+            {% assign docs = site[g] | sort_natural: "title" %}
+            {% capture ns_url %}/{{ g }}.html{% endcapture %}
+            <details{% if page.group == g or page.url == ns_url %} open{% endif %}>
+                <summary><span>{{ g | capitalize }}</span><span class="count">{{ docs.size }}</span></summary>
+                <ul>
+                    {% for doc in docs %}
+                    <li data-search="{{ doc.title | escape }} {{ doc.tags | join: ' ' }}"><a href="{{ site.url }}{{ doc.url }}"{% if doc.deprecated %} class="is-deprecated"{% endif %}{% if doc.url == page.url %} aria-current="page"{% endif %}>{{ doc.slug }}</a></li>
+                    {% endfor %}
+                </ul>
+            </details>
+            {% endfor %}
+            <p class="empty" hidden>No function matches.</p>
+        </nav>
+
+        <main id="main" tabindex="-1">
+            {{ content }}
+        </main>
     </div>
 
-    {% if site.search == true %}
-    <div class="search-content">
-        {% include_cached search/search_form.html %}
-    </div>
-    {% endif %}
+    <footer class="foot">
+        <a href="https://pinkcrab.co.uk/?utm=FunConDocs">PinkCrab</a>
+        <span><a href="https://in-a-box.online/?utm=FunConDocs">In-A-Box.online</a> (our AI Assistant)</span>
+    </footer>
 
-    <div id="footer" class="page__footer">
-        <footer>
-            {% include footer/custom.html %} {% include_cached footer.html %}
-        </footer>
-    </div>
-
-    {% include scripts.html %}
-
+    <script>
+        window.FC_FUNCS = { {% for g in fc_groups %}{% for doc in site[g] %}"{{ g }}/{{ doc.slug }}": "{{ site.url }}{{ doc.url }}", {% endfor %}{% endfor %}"": "" };
+    </script>
+    <script src="{{ site.url }}/assets/js/fc.js"></script>
 </body>
 
 </html>
